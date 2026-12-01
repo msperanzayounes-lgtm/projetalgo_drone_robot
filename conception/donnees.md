@@ -12,6 +12,7 @@ Toutes les données sont regroupées dans une variable `sim` de type `Simulation
 | `DELAI_APPARITION` | 20 | un déchet apparaît tous les 20 tours de boucle |
 | `DUREE_TOUR` | 100 | pause entre deux tours (ms) |
 | `CMD_AUCUNE` … `CMD_QUITTER` | 0 … 9 | codes des commandes clavier |
+| `DENSITE_OBSTACLES` | 15 | extension 1 : pourcentage de cases tirées au hasard comme obstacles (défini dans `simulation.c`) |
 
 ## Principales données
 
