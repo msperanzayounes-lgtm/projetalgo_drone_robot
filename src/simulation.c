@@ -2,9 +2,10 @@
    EcoBots - Module simulation
    Partie 1 (Arthur Hayot) : reserve, deplacements, detection
                              + extension 1 : reserve aleatoire
-   Partie 2 (Antoine Quaranta) : VERSION PROVISOIRE, fonctions
-   vides pour que le projet compile. Antoine remplace le corps
-   de SES fonctions.
+   Partie 2 (Antoine Quaranta) : dechets, collecte, depot, tour
+   Aide de l'IA : les deux parties ont ete ecrites avec l'aide de
+   Claude (IA), a la demande des membres de l'equipe, puis relues
+   par eux. A declarer dans le compte rendu (sources et aide).
    ============================================================ */
 #include <stdlib.h>
 #include "simulation.h"
@@ -154,23 +155,54 @@ void detecterDechets(Simulation *sim){
 
 /* ================= Partie 2 : Antoine ================= */
 
+#define ESSAIS_MAX 1000        /* tirages maximaux pour trouver une case libre */
+
 void faireApparaitreDechet(Simulation *sim){
-    /* A COMPLETER (Antoine) */
-    (void)sim;
+    int essais, lig, col, trouve = 0;
+
+    /* tirage au hasard jusqu'a une case libre, sans dechet, sans robot dessus */
+    for(essais = 0; essais < ESSAIS_MAX && !trouve; essais++){
+        lig = rand() % LIGNES;
+        col = rand() % COLONNES;
+        if(sim->grille[lig][col].type == LIBRE
+           && sim->grille[lig][col].dechet == 0
+           && !(lig == sim->robot.pos.lig && col == sim->robot.pos.col))
+            trouve = 1;
+    }
+    if(trouve){
+        sim->grille[lig][col].dechet = 1;
+        sim->grille[lig][col].detecte = 0;
+        sim->nbApparus++;
+    }
 }
 
 void collecterDechet(Simulation *sim){
-    /* A COMPLETER (Antoine) */
-    (void)sim;
+    Case *cas = &sim->grille[sim->robot.pos.lig][sim->robot.pos.col];
+
+    /* il faut un dechet DETECTE sous le robot et une place libre dans sa soute */
+    if(cas->dechet != 0 && cas->detecte && sim->robot.charge < CAPACITE_ROBOT){
+        cas->dechet = 0;
+        cas->detecte = 0;
+        sim->robot.charge++;
+        sim->nbCollectes++;
+    }
 }
 
 void deposerDechets(Simulation *sim){
-    /* A COMPLETER (Antoine) */
-    (void)sim;
+    const Case *cas = &sim->grille[sim->robot.pos.lig][sim->robot.pos.col];
+
+    if(cas->type == CENTRE && sim->robot.charge > 0){
+        sim->nbDeposes += sim->robot.charge;
+        sim->robot.charge = 0;
+    }
 }
 
 void mettreAJour(Simulation *sim){
-    /* A COMPLETER (Antoine) : detection, collecte, depot, apparition.
-       Provisoire : on compte seulement les tours. */
+    detecterDechets(sim);
+    collecterDechet(sim);
+    deposerDechets(sim);
+
     sim->tour++;
+    if(sim->tour % DELAI_APPARITION == 0)
+        faireApparaitreDechet(sim);
 }
