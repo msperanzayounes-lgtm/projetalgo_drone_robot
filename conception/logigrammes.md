@@ -55,6 +55,17 @@ Avec des obstacles tirés au hasard, certaines cases libres peuvent se retrouver
 
 ![Retirer les zones isolées](images/08_zones_isolees.png)
 
+## 9. Graphe d'appels final
+
+Ce graphe remplace le graphe prévisionnel (6) pour le rendu final. Il est établi à partir du code réel : chaque flèche va d'un sous-programme appelant vers le sous-programme appelé, et son étiquette est le type retourné par ce dernier. Les couleurs indiquent le module et le responsable, et les cadres en pointillés sont les sous-programmes internes à un module (absents du `.h`).
+
+Par rapport au graphe prévisionnel :
+- `initialiserSimulation` appelle maintenant `viderSimulation`, `genererReserve` et `retirerZonesIsolees` (extension 1) ; ce dernier appelle `caseAccessible`, qui est donc utilisé par deux chemins.
+- Le module affichage ajoute ses sous-programmes internes : `couleur`, `placerCurseur`, `cacherCurseur` et `afficherBordure`.
+- La branche de `mettreAJour` (partie d'Antoine) reste prévisionnelle tant que ses fonctions ne sont pas codées : à mettre à jour s'il ajoute des sous-programmes, par exemple pour l'extension 2.
+
+![Graphe d'appels final](images/09_graphe_appels_final.png)
+
 ## Tests de la partie 1
 
 Les tests unitaires de `initialiserSimulation`, `caseAccessible`, `deplacer`, `appliquerCommande` et `detecterDechets` sont dans `tests/test_partie1.c`. Ils vérifient notamment, sur 200 réserves aléatoires, qu'il y a un seul centre, que toutes les cases libres sont atteignables depuis le centre et qu'aucun déchet n'est présent au départ.
