@@ -31,8 +31,22 @@ conception/
   logigrammes.md                  tous les logigrammes, avec explications
   donnees.md                      tableaux des données et leurs types
   images/                         logigrammes et graphe d'appels en PNG
-src/                              code source (à partir de la semaine du 30/11)
+src/                              code source : main.c, simulation.c/.h, affichage.c/.h
+tests/                            tests unitaires : test_partie1.c, test_partie2.c
+compte_rendu/                     modèle du compte rendu final, sorties de référence des tests
+compiler.bat                      compile le programme et les tests (MinGW)
 ```
+
+## Compiler et jouer
+
+Sous Windows, avec MinGW (`gcc` dans le PATH) : double-cliquer sur `compiler.bat`, ou le lancer depuis un terminal à la racine du dépôt. Il crée `ecobots.exe` (le jeu) ainsi que `test_partie1.exe` et `test_partie2.exe` (les tests : « 0 echec(s) » s'affiche quand tout va bien).
+
+Touches : drone **Z Q S D**, robot **I J K L**, **X** pour quitter.
+
+## Extensions
+
+1. **Réserve aléatoire** (Arthur) : à chaque lancement, environ 15 % d'obstacles et un centre de collecte placé au hasard ; les zones inaccessibles sont transformées en obstacles, donc tout déchet est atteignable.
+2. **Types de déchets et statistiques** (Antoine) : plastique `P`, verre `V` et métal `M`, avec une couleur par type ; le nombre de déchets détectés et collectés est compté pour chaque type, pendant la partie et dans le bilan final.
 
 ## Règles de travail avec Git
 

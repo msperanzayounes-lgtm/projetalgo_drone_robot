@@ -1,0 +1,29 @@
+SORTIES DE REFERENCE DES TESTS (executes par Claude sous Linux, gcc, le 01/12/2026)
+============================================================================
+Ce ne sont PAS des captures d'ecran de votre ordinateur : c'est le texte reel affiche par
+les deux programmes de tests. Servez-vous-en pour verifier vos propres captures. Sous Windows,
+les nombres affiches (densite moyenne, dechets deposes) peuvent differer, car la fonction rand()
+n'est pas la meme ; ce qui compte est '0 echec(s)'.
+
+$ gcc -std=c99 -Wall -Wextra -pedantic -fsanitize=address,undefined -o test_partie1 tests/test_partie1.c src/simulation.c -Isrc
+$ ./test_partie1
+Test 1 : initialiserSimulation (200 reserves aleatoires)
+  densite moyenne d'obstacles : 14.8 %
+Test 2 : caseAccessible
+Test 3 : deplacer
+Test 4 : appliquerCommande
+Test 5 : detecterDechets
+
+1637 verification(s), 0 echec(s)
+
+$ gcc -std=c99 -Wall -Wextra -pedantic -fsanitize=address,undefined -o test_partie2 tests/test_partie2.c src/simulation.c -Isrc
+$ ./test_partie2
+Test 1 : faireApparaitreDechet
+Test 2 : collecterDechet
+Test 3 : deposerDechets
+Test 4 : mettreAJour (regles d'un tour)
+Test 5 : extension 2 (types de dechets et statistiques)
+Test 6 : 30 parties de 3000 tours avec commandes aleatoires
+  113 dechets deposes au total sur les 30 parties
+
+44 verification(s), 0 echec(s)
