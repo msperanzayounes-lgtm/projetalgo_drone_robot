@@ -1,12 +1,13 @@
 /* ============================================================
    EcoBots - Tests de la partie 2 du module simulation
    (partie d'Antoine Quaranta) : apparition, collecte, depot,
-   regles d'un tour.
+   regles d'un tour, puis extension 2 (types de dechets et
+   statistiques) et parties completes sans affichage.
 
    Ces tests sont ecrits d'apres le CONTRAT (simulation.h et les
-   logigrammes 4 et 5). Tant que les fonctions sont provisoires
-   (vides), ils echouent : chaque echec indique ce qu'il reste a
-   coder. Ils ne contiennent aucune ligne du code d'Antoine.
+   logigrammes 4 et 5) : ils verifient ce que le programme doit
+   faire, pas comment il le fait. Chaque echec affiche ce qui ne
+   respecte pas le contrat.
 
    Compilation (depuis la racine du depot) :
      gcc -Wall -Wextra -o test_partie2 tests/test_partie2.c src/simulation.c -Isrc
@@ -26,7 +27,7 @@ static int nbTests = 0, nbEchecs = 0;
 
 /* Terrain de test : tout libre, drone en (5,5), robot en (7,7), centre en (2,2). */
 static void preparerTerrain(Simulation *sim){
-    int l, c;
+    int l, c, t;
     for(l = 0; l < LIGNES; l++)
         for(c = 0; c < COLONNES; c++){
             sim->grille[l][c].type = LIBRE;
@@ -39,7 +40,17 @@ static void preparerTerrain(Simulation *sim){
     sim->robot.charge = 0;
     sim->tour = 0;
     sim->nbApparus = sim->nbDetectes = sim->nbCollectes = sim->nbDeposes = 0;
+    for(t = 0; t <= NB_TYPES; t++)
+        sim->detectesParType[t] = sim->collectesParType[t] = 0;
     sim->enCours = 1;
+}
+
+/* Somme des cases 1 a NB_TYPES d'un tableau de statistiques. */
+static int sommeTypes(const int statistiques[]){
+    int t, somme = 0;
+    for(t = 1; t <= NB_TYPES; t++)
+        somme += statistiques[t];
+    return somme;
 }
 
 static int compterDechets(const Simulation *sim){
@@ -221,12 +232,156 @@ static void testerMiseAJour(void){
              "le robot sur le centre depose son chargement pendant le tour");
 }
 
+/* ---------- Extension 2 : types de dechets et statistiques ---------- */
+static void testerTypes(void){
+    Simulation sim;
+    int essai, l, c, t, nbHorsType, pose;
+    int parType[NB_TYPES + 1];
+    printf("Test 5 : extension 2 (types de dechets et statistiques)\n");
+
+    /* l'apparition tire un type valide, et les trois types apparaissent */
+    preparerTerrain(&sim);
+    for(essai = 0; essai < 300; essai++)
+        faireApparaitreDechet(&sim);
+    for(t = 0; t <= NB_TYPES; t++)
+        parType[t] = 0;
+    nbHorsType = 0;
+    for(l = 0; l < LIGNES; l++)
+        for(c = 0; c < COLONNES; c++){
+            int d = sim.grille[l][c].dechet;
+            if(d < 0 || d > NB_TYPES) nbHorsType++;
+            else parType[d]++;
+        }
+    VERIFIER(nbHorsType == 0, "chaque dechet pose a un type entre 1 et NB_TYPES");
+    VERIFIER(parType[PLASTIQUE] > 50 && parType[VERRE] > 50 && parType[METAL] > 50,
+             "les trois types apparaissent, tires au hasard (plus de 50 sur 300 chacun)");
+    pose = parType[PLASTIQUE] + parType[VERRE] + parType[METAL];
+    VERIFIER(pose == 300 && sim.nbApparus == 300, "300 apparitions = 300 dechets types");
+
+    /* detection : un compteur par type, sans double comptage */
+    preparerTerrain(&sim);
+    sim.grille[5][6].dechet = PLASTIQUE;      /* voisins du drone en (5,5) */
+    sim.grille[4][5].dechet = VERRE;
+    sim.grille[4][4].dechet = VERRE;
+    sim.grille[6][5].dechet = METAL;
+    sim.grille[5][8].dechet = METAL;          /* trop loin : non detecte */
+    detecterDechets(&sim);
+    VERIFIER(sim.detectesParType[PLASTIQUE] == 1, "1 plastique detecte");
+    VERIFIER(sim.detectesParType[VERRE] == 2, "2 verres detectes");
+    VERIFIER(sim.detectesParType[METAL] == 1, "1 metal detecte (celui a distance 3 est ignore)");
+    VERIFIER(sim.nbDetectes == 4 && sommeTypes(sim.detectesParType) == sim.nbDetectes,
+             "la somme des detectes par type vaut nbDetectes");
+    detecterDechets(&sim);
+    VERIFIER(sim.detectesParType[VERRE] == 2 && sommeTypes(sim.detectesParType) == 4,
+             "un dechet deja detecte n'est pas recompte dans son type");
+    VERIFIER(sim.detectesParType[0] == 0 && sim.collectesParType[0] == 0,
+             "la case 0 des statistiques (aucun dechet) reste a 0");
+
+    /* collecte : le type est compte avant que la case soit videe */
+    preparerTerrain(&sim);
+    sim.grille[7][7].dechet = METAL; sim.grille[7][7].detecte = 1;
+    collecterDechet(&sim);
+    VERIFIER(sim.collectesParType[METAL] == 1 && sim.collectesParType[PLASTIQUE] == 0
+             && sim.collectesParType[VERRE] == 0, "un metal ramasse est compte dans METAL");
+    sim.robot.pos.lig = 7; sim.robot.pos.col = 8;
+    sim.grille[7][8].dechet = VERRE; sim.grille[7][8].detecte = 1;
+    collecterDechet(&sim);
+    sim.robot.pos.lig = 7; sim.robot.pos.col = 9;
+    sim.grille[7][9].dechet = PLASTIQUE; sim.grille[7][9].detecte = 1;
+    collecterDechet(&sim);
+    VERIFIER(sim.collectesParType[PLASTIQUE] == 1 && sim.collectesParType[VERRE] == 1
+             && sim.collectesParType[METAL] == 1 && sim.nbCollectes == 3,
+             "un dechet de chaque type ramasse : 1 / 1 / 1");
+    sim.robot.pos.lig = 7; sim.robot.pos.col = 10;       /* robot plein (3 dechets) */
+    sim.grille[7][10].dechet = VERRE; sim.grille[7][10].detecte = 1;
+    collecterDechet(&sim);
+    VERIFIER(sim.collectesParType[VERRE] == 1 && sim.grille[7][10].dechet == VERRE,
+             "robot plein : le type n'est pas compte et le dechet reste");
+
+    /* un dechet non detecte n'est ni ramasse ni compte */
+    preparerTerrain(&sim);
+    sim.grille[7][7].dechet = VERRE; sim.grille[7][7].detecte = 0;
+    collecterDechet(&sim);
+    VERIFIER(sommeTypes(sim.collectesParType) == 0, "dechet non detecte : aucune statistique");
+
+    /* chaine complete d'un tour : detection puis collecte, type par type */
+    preparerTerrain(&sim);
+    sim.drone.lig = 7; sim.drone.col = 8;
+    sim.grille[7][7].dechet = VERRE;
+    mettreAJour(&sim);
+    mettreAJour(&sim);
+    VERIFIER(sim.detectesParType[VERRE] == 1 && sim.collectesParType[VERRE] == 1
+             && sim.detectesParType[PLASTIQUE] == 0 && sim.collectesParType[METAL] == 0,
+             "detecte puis ramasse : les statistiques du bon type augmentent");
+
+    /* le depot ne touche pas aux statistiques par type */
+    sim.robot.pos.lig = 2; sim.robot.pos.col = 2;
+    mettreAJour(&sim);
+    VERIFIER(sim.nbDeposes == 1 && sim.collectesParType[VERRE] == 1,
+             "le depot au centre ne modifie pas les statistiques par type");
+
+    /* protection : un type invalide est ignore dans les statistiques, sans ecrire hors tableau */
+    preparerTerrain(&sim);
+    sim.grille[5][6].dechet = NB_TYPES + 5;
+    sim.grille[6][5].dechet = -1;
+    detecterDechets(&sim);
+    VERIFIER(sim.nbDetectes == 2 && sommeTypes(sim.detectesParType) == 0,
+             "un type invalide est compte dans nbDetectes mais jamais dans un tableau par type");
+    VERIFIER(sim.enCours == 1 && sim.nbDeposes == 0 && sim.nbCollectes == 0
+             && sim.detectesParType[0] == 0,
+             "un type invalide n'ecrit pas hors du tableau (les donnees voisines restent intactes)");
+}
+
+/* ---------- Parties completes sans affichage : invariants a chaque tour ---------- */
+static void testerParties(void){
+    Simulation sim;
+    int partie, t, l, c, k, erreurs = 0, nbDeposes = 0;
+    printf("Test 6 : 30 parties de 3000 tours avec commandes aleatoires\n");
+
+    for(partie = 0; partie < 30; partie++){
+        srand(1000 + partie);
+        initialiserSimulation(&sim);
+        for(t = 0; t < 3000; t++){
+            int presents = 0, mauvaisTypes = 0;
+            appliquerCommande(&sim, rand() % CMD_QUITTER);   /* toutes sauf CMD_QUITTER */
+            if(t % 3 == 0)
+                sim.drone = sim.robot.pos;           /* le drone aide le robot : la chaine est testee */
+            mettreAJour(&sim);
+
+            for(l = 0; l < LIGNES; l++)
+                for(c = 0; c < COLONNES; c++){
+                    int d = sim.grille[l][c].dechet;
+                    if(d != 0) presents++;
+                    if(d < 0 || d > NB_TYPES) mauvaisTypes++;
+                    if(sim.grille[l][c].detecte && d == 0) erreurs++;
+                    if(d != 0 && sim.grille[l][c].type != LIBRE) erreurs++;
+                }
+            if(mauvaisTypes != 0) erreurs++;
+            if(sim.nbApparus != presents + sim.nbCollectes) erreurs++;       /* rien ne disparait */
+            if(sim.nbCollectes != sim.nbDeposes + sim.robot.charge) erreurs++;
+            if(sim.robot.charge < 0 || sim.robot.charge > CAPACITE_ROBOT) erreurs++;
+            if(sommeTypes(sim.detectesParType) != sim.nbDetectes) erreurs++;
+            if(sommeTypes(sim.collectesParType) != sim.nbCollectes) erreurs++;
+            for(k = 1; k <= NB_TYPES; k++)
+                if(sim.collectesParType[k] > sim.detectesParType[k]) erreurs++;
+            if(!caseAccessible(&sim, sim.drone.lig, sim.drone.col)) erreurs++;
+            if(!caseAccessible(&sim, sim.robot.pos.lig, sim.robot.pos.col)) erreurs++;
+        }
+        nbDeposes += sim.nbDeposes;
+    }
+    VERIFIER(erreurs == 0, "tous les invariants sont respectes a chaque tour");
+    VERIFIER(nbDeposes > 0, "des dechets sont bien deposes au centre pendant les parties");
+    printf("  %d dechets deposes au total sur les 30 parties\n", nbDeposes);
+}
+
 int main(){
     srand(12345);
     testerApparition();
     testerCollecte();
     testerDepot();
     testerMiseAJour();
+    testerTypes();
+    testerParties();
     printf("\n%d verification(s), %d echec(s)\n", nbTests, nbEchecs);
     return nbEchecs == 0 ? 0 : 1;
 }

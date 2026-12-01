@@ -20,6 +20,12 @@
 #define OBSTACLE 1
 #define CENTRE 2
 
+/* Types de dechet (extension 2) : la valeur est rangee dans Case.dechet */
+#define PLASTIQUE 1
+#define VERRE 2
+#define METAL 3
+#define NB_TYPES 3
+
 /* Codes des commandes clavier */
 #define CMD_AUCUNE 0
 #define CMD_DRONE_HAUT 1
@@ -35,7 +41,7 @@
 /* ---------- Structures ---------- */
 typedef struct {
     int type;          /* LIBRE, OBSTACLE ou CENTRE */
-    int dechet;        /* 1 si un dechet est present, 0 sinon */
+    int dechet;        /* 0 : aucun dechet ; sinon son type (PLASTIQUE, VERRE ou METAL) */
     int detecte;       /* 1 si le dechet a ete detecte par le drone */
 } Case;
 
@@ -54,6 +60,8 @@ typedef struct {
     Position drone;
     Robot robot;
     int tour, nbApparus, nbDetectes, nbCollectes, nbDeposes;
+    int detectesParType[NB_TYPES + 1];   /* statistiques par type, indices 1 a NB_TYPES */
+    int collectesParType[NB_TYPES + 1];
     int enCours;       /* 1 tant que l'utilisateur n'a pas quitte */
 } Simulation;
 
@@ -76,7 +84,7 @@ void detecterDechets(Simulation *sim);
 
 /* ================= Partie 2 : Antoine ================= */
 
-/* Pose un dechet sur une case libre tiree au hasard. */
+/* Pose un dechet (de type tire au hasard) sur une case libre tiree au hasard. */
 void faireApparaitreDechet(Simulation *sim);
 
 /* Le robot ramasse le dechet detecte sous lui, s'il lui reste de la place. */

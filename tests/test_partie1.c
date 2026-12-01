@@ -10,6 +10,7 @@
    ============================================================ */
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "simulation.h"
 
 static int nbTests = 0, nbEchecs = 0;
@@ -21,7 +22,7 @@ static int nbTests = 0, nbEchecs = 0;
 
 /* Simulation de test : tout libre, drone en (5,5), robot en (7,7). */
 static void preparerTerrainVide(Simulation *sim){
-    int l, c;
+    int l, c, t;
     for(l = 0; l < LIGNES; l++)
         for(c = 0; c < COLONNES; c++){
             sim->grille[l][c].type = LIBRE;
@@ -33,6 +34,8 @@ static void preparerTerrainVide(Simulation *sim){
     sim->robot.charge = 0;
     sim->tour = 0;
     sim->nbApparus = sim->nbDetectes = sim->nbCollectes = sim->nbDeposes = 0;
+    for(t = 0; t <= NB_TYPES; t++)
+        sim->detectesParType[t] = sim->collectesParType[t] = 0;
     sim->enCours = 1;
 }
 
@@ -73,9 +76,13 @@ static void testerInitialisation(void){
 
     for(essai = 0; essai < 200; essai++){
         int nbCentres = 0, nbLibres = 0, nbObstacles = 0, dechets = 0;
-        int cLig = -1, cCol = -1;
+        int cLig = -1, cCol = -1, t, statistiquesNulles = 1;
         srand(essai);
+        memset(&sim, 0xAB, sizeof sim);   /* valeurs absurdes : l'init doit TOUT ecraser */
         initialiserSimulation(&sim);
+        for(t = 0; t <= NB_TYPES; t++)
+            if(sim.detectesParType[t] != 0 || sim.collectesParType[t] != 0)
+                statistiquesNulles = 0;
 
         for(l = 0; l < LIGNES; l++)
             for(c = 0; c < COLONNES; c++){
@@ -95,6 +102,7 @@ static void testerInitialisation(void){
         VERIFIER(sim.robot.charge == 0 && sim.tour == 0 && sim.nbApparus == 0
                  && sim.nbDetectes == 0 && sim.nbCollectes == 0 && sim.nbDeposes == 0,
                  "compteurs a zero");
+        VERIFIER(statistiquesNulles, "statistiques par type a zero");
         VERIFIER(sim.enCours == 1, "simulation en cours");
         if(nbCentres == 1)
             VERIFIER(compterAtteignables(&sim, cLig, cCol) == nbLibres + nbCentres,

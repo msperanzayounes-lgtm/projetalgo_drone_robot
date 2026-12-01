@@ -3,6 +3,7 @@
    Partie 1 (Arthur Hayot) : reserve, deplacements, detection
                              + extension 1 : reserve aleatoire
    Partie 2 (Antoine Quaranta) : dechets, collecte, depot, tour
+                             + extension 2 : types de dechets et statistiques
    Aide de l'IA : les deux parties ont ete ecrites avec l'aide de
    Claude (IA), a la demande des membres de l'equipe, puis relues
    par eux. A declarer dans le compte rendu (sources et aide).
@@ -17,7 +18,7 @@
 
 /* Met toutes les cases a LIBRE, sans dechet, et remet les compteurs a 0. */
 static void viderSimulation(Simulation *sim){
-    int l, c;
+    int l, c, t;
     for(l = 0; l < LIGNES; l++)
         for(c = 0; c < COLONNES; c++){
             sim->grille[l][c].type = LIBRE;
@@ -30,7 +31,18 @@ static void viderSimulation(Simulation *sim){
     sim->nbDetectes = 0;
     sim->nbCollectes = 0;
     sim->nbDeposes = 0;
+    for(t = 0; t <= NB_TYPES; t++){      /* extension 2 : statistiques par type */
+        sim->detectesParType[t] = 0;
+        sim->collectesParType[t] = 0;
+    }
     sim->enCours = 1;
+}
+
+/* Extension 2 : ajoute 1 a la statistique d'un type de dechet
+   (un type hors de 1..NB_TYPES est ignore : jamais d'ecriture hors tableau). */
+static void compterType(int statistiques[], int type){
+    if(type >= 1 && type <= NB_TYPES)
+        statistiques[type]++;
 }
 
 /* Tire les obstacles au hasard, puis pose le centre de collecte.
@@ -149,6 +161,7 @@ void detecterDechets(Simulation *sim){
             if(cas->dechet != 0 && !cas->detecte){
                 cas->detecte = 1;
                 sim->nbDetectes++;
+                compterType(sim->detectesParType, cas->dechet);
             }
         }
 }
@@ -170,7 +183,8 @@ void faireApparaitreDechet(Simulation *sim){
             trouve = 1;
     }
     if(trouve){
-        sim->grille[lig][col].dechet = 1;
+        /* extension 2 : le type est tire au hasard parmi PLASTIQUE, VERRE, METAL */
+        sim->grille[lig][col].dechet = 1 + rand() % NB_TYPES;
         sim->grille[lig][col].detecte = 0;
         sim->nbApparus++;
     }
@@ -181,6 +195,7 @@ void collecterDechet(Simulation *sim){
 
     /* il faut un dechet DETECTE sous le robot et une place libre dans sa soute */
     if(cas->dechet != 0 && cas->detecte && sim->robot.charge < CAPACITE_ROBOT){
+        compterType(sim->collectesParType, cas->dechet);   /* avant d'effacer le type */
         cas->dechet = 0;
         cas->detecte = 0;
         sim->robot.charge++;

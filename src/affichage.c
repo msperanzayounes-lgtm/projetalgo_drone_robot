@@ -1,6 +1,10 @@
 /* ============================================================
    EcoBots - Module affichage (IHM console Windows)
    Responsable : Marc Ous
+   Extension 2 (types de dechets et statistiques) : affichage d'une
+   lettre et d'une couleur par type, statistiques par type. Cette
+   partie a ete ajoutee avec l'aide de Claude (IA), a declarer dans
+   le compte rendu (sources et aide).
    C'est le SEUL module qui affiche et qui lit le clavier.
    Outils Windows utilises :
      - <conio.h>   : kbhit() et getch() pour lire le clavier
@@ -17,11 +21,19 @@
 /* ---------- Codes couleur de la console Windows ---------- */
 #define GRIS 8
 #define VERT 10
+#define BLEU 9
 #define CYAN 11
 #define ROUGE 12
 #define MAGENTA 13
 #define JAUNE 14
 #define BLANC 15
+
+/* ---------- Extension 2 : un symbole, une couleur et un nom par type ----------
+   L'indice du tableau est le type (PLASTIQUE, VERRE, METAL) ; l'indice 0
+   ("aucun dechet") n'est jamais affiche. */
+static const char SYMBOLE_TYPE[NB_TYPES + 1] = {'.', 'P', 'V', 'M'};
+static const int COULEUR_TYPE[NB_TYPES + 1] = {GRIS, ROUGE, BLANC, BLEU};
+static const char *const NOM_TYPE[NB_TYPES + 1] = {"", "Plastique", "Verre", "Metal"};
 
 /* ---------- Sous-programmes internes au module ---------- */
 
@@ -90,8 +102,10 @@ void afficherReserve(const Simulation *sim){
             else if(cs.type == OBSTACLE){
                 couleur(VERT);   printf("#");
             }
-            else if(cs.dechet && cs.detecte){
-                couleur(ROUGE);  printf("*");       /* dechet detecte uniquement */
+            else if(cs.detecte && cs.dechet >= 1 && cs.dechet <= NB_TYPES){
+                /* dechet detecte uniquement : la lettre et la couleur de son type */
+                couleur(COULEUR_TYPE[cs.dechet]);
+                printf("%c", SYMBOLE_TYPE[cs.dechet]);
             }
             else{
                 couleur(GRIS);   printf(".");       /* libre, ou dechet pas encore detecte */
@@ -105,6 +119,8 @@ void afficherReserve(const Simulation *sim){
 }
 
 void afficherInfos(const Simulation *sim){
+    int t;
+
     /* Les espaces en fin de ligne effacent un ancien texte plus long */
     couleur(BLANC);
     printf("Tour %-6d   Robot : %d/%d dechet(s) %s          \n",
@@ -112,9 +128,24 @@ void afficherInfos(const Simulation *sim){
            sim->robot.charge == CAPACITE_ROBOT ? "(PLEIN)" : "       ");
     printf("Detectes : %-4d Collectes : %-4d Deposes : %-4d    \n",
            sim->nbDetectes, sim->nbCollectes, sim->nbDeposes);
+
+    /* Extension 2 : statistiques par type, au format detectes/collectes */
+    printf("Par type (detectes/collectes) :");
+    for(t = 1; t <= NB_TYPES; t++){
+        couleur(COULEUR_TYPE[t]);
+        printf("  %s %d/%d", NOM_TYPE[t], sim->detectesParType[t], sim->collectesParType[t]);
+    }
+    couleur(BLANC);
+    printf("          \n");
+
     couleur(GRIS);
     printf("Drone : Z Q S D   |   Robot : I J K L   |   X : quitter\n");
-    printf("D drone  R robot  C centre  # obstacle  * dechet detecte\n");
+    printf("D drone  R robot  C centre  # obstacle  ");
+    for(t = 1; t <= NB_TYPES; t++){       /* legende : chaque type dans sa couleur */
+        couleur(COULEUR_TYPE[t]);
+        printf("%c %s  ", SYMBOLE_TYPE[t], NOM_TYPE[t]);
+    }
+    printf("\n");
     couleur(BLANC);
 }
 
@@ -144,6 +175,8 @@ int lireCommande(){
 }
 
 void afficherBilan(const Simulation *sim){
+    int t;
+
     system("cls");
     couleur(JAUNE);
     printf("===== Bilan de la simulation =====\n\n");
@@ -154,5 +187,14 @@ void afficherBilan(const Simulation *sim){
     printf("Dechets collectes     : %d\n", sim->nbCollectes);
     printf("Dechets deposes       : %d\n", sim->nbDeposes);
     printf("Encore dans le robot  : %d\n", sim->robot.charge);
+
+    /* Extension 2 : statistiques par type de dechet */
+    printf("\nStatistiques par type :\n");
+    for(t = 1; t <= NB_TYPES; t++){
+        couleur(COULEUR_TYPE[t]);
+        printf("  %-10s detectes : %-4d collectes : %d\n",
+               NOM_TYPE[t], sim->detectesParType[t], sim->collectesParType[t]);
+    }
+    couleur(BLANC);
     printf("\nMerci d'avoir protege la reserve !\n");
 }

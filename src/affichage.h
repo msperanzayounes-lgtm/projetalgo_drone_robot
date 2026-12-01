@@ -8,18 +8,21 @@
 
 #include "simulation.h"
 
-/* Affiche la grille : . libre, # obstacle, C centre, * dechet detecte,
-   D drone, R robot. Un dechet non detecte reste invisible. */
+/* Affiche la grille : . libre, # obstacle, C centre, D drone, R robot,
+   et un dechet detecte sous la lettre de son type (P plastique, V verre,
+   M metal). Un dechet non detecte reste invisible. */
 void afficherReserve(const Simulation *sim);
 
-/* Affiche le tour, la charge du robot, les compteurs et l'aide des touches. */
+/* Affiche le tour, la charge du robot, les compteurs (dont ceux par type
+   de dechet), l'aide des touches et la legende. */
 void afficherInfos(const Simulation *sim);
 
 /* Lit une touche SANS bloquer (kbhit / getch) et retourne le code CMD_...
    correspondant, ou CMD_AUCUNE si aucune touche n'a ete appuyee. */
 int lireCommande();
 
-/* Affiche le bilan final (dechets apparus, detectes, collectes, deposes). */
+/* Affiche le bilan final (dechets apparus, detectes, collectes, deposes,
+   puis les statistiques detectes/collectes pour chaque type). */
 void afficherBilan(const Simulation *sim);
 
 #endif
