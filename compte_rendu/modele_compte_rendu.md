@@ -23,6 +23,8 @@ Rendu final : **14/12/2026** – Soutenances : semaines du 04/01 et du 11/01/202
 
 Travail commun : logigrammes et dossier de conception (`conception/`), graphe d'appels final, `compiler.bat`, tests d'ensemble.
 
+Le module affichage a été poussé depuis le compte de Matteo, pas de celui de Marc : **À COMPLÉTER**, Marc et Matteo précisent qui a écrit quoi dans `affichage.c`.
+
 **À COMPLÉTER** : si la répartition réelle diffère de ce tableau (quelqu'un a aidé un autre membre, une tâche a changé de main), corrigez-le et dites pourquoi.
 
 ### 1.2 Planning prévu et planning réel
@@ -31,10 +33,12 @@ Pour retrouver les dates réelles, lancez dans le dépôt : `git log --date=shor
 
 | Période | Prévu (README) | Réellement fait | Écart et raison |
 |---|---|---|---|
-| Semaine du 23/11 | Conception : règles, données, logigrammes, prototypes. Rendu mi-parcours le 29/11 | Dossier de conception rendu le 29/11 (`conception/EcoBots_rendu_mi-parcours.pdf`) | **À COMPLÉTER** |
-| Semaine du 30/11 | Codage de la version de base, chacun son module, tests unitaires | **À COMPLÉTER** | **À COMPLÉTER** |
-| Semaine du 07/12 | Intégration, tests d'ensemble, puis extensions | **À COMPLÉTER** | **À COMPLÉTER** |
-| Jusqu'au 14/12 | Tests finaux, captures d'écran, compte rendu. Rendu final le 14/12 | **À COMPLÉTER** | **À COMPLÉTER** |
+| Semaine du 23/11 | Conception : règles, données, logigrammes, prototypes. Rendu mi-parcours le 29/11 | Dossier de conception poussé le 26/11 (commit `e2c41a7`) et rendu le 29/11 (`conception/EcoBots_rendu_mi-parcours.pdf`) | **À COMPLÉTER** |
+| Semaine du 30/11 | Codage de la version de base, chacun son module, tests unitaires | Le 01/12 : squelette du code puis module affichage complet (13 h 45 et 13 h 56, poussés depuis le compte de Matteo) ; partie 1 et ses tests (15 h 19) ; partie 2 et ses tests (15 h 32), poussées depuis le poste d'Arthur | **À COMPLÉTER** |
+| Semaine du 07/12 | Intégration, tests d'ensemble, puis extensions | Extensions 1 et 2 déjà codées le 01/12 (15 h 19 et 15 h 44) ; le programme complet compile avec `compiler.bat` ; tests d'ensemble à l'écran encore à faire (§ 4.2) | **À COMPLÉTER** |
+| Jusqu'au 14/12 | Tests finaux, captures d'écran, compte rendu. Rendu final le 14/12 | Le 01/12 : logigrammes 7, 8, 10 et 11, graphe d'appels final, modèle de ce compte rendu ; captures, bilans et relecture restent à faire | **À COMPLÉTER** |
+
+Les heures viennent de l'historique Git (`git log`), qui indique le compte qui a poussé, pas forcément la personne qui a écrit le code : **À COMPLÉTER**, dites pourquoi le code était prêt avant la date prévue et qui a réellement fait quoi.
 
 ---
 

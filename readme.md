@@ -34,6 +34,7 @@ conception/
 src/                              code source : main.c, simulation.c/.h, affichage.c/.h
 tests/                            tests unitaires : test_partie1.c, test_partie2.c
 compte_rendu/                     modèle du compte rendu final, sorties de référence des tests
+soutenance/                       fiches de préparation à la soutenance (commune + une par membre)
 compiler.bat                      compile le programme et les tests (MinGW)
 ```
 
